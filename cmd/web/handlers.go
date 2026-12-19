@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"net/http"
 	"strconv"
 )
@@ -18,8 +17,7 @@ func snippetView(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	msg := fmt.Sprintf("Display snippet with ID of %d", id)
-	w.Write([]byte(msg))
+	fmt.Fprintf(w, "Display snippet with ID of %d", id)
 }
 
 func snippetCreate(w http.ResponseWriter, r *http.Request) {
@@ -27,19 +25,7 @@ func snippetCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func snippetCreatePost(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Saving new snippet.."))
-}
-
-func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", home)
-	mux.HandleFunc("GET /snippet/view/{id}", snippetView)
-
-	mux.HandleFunc("GET /snippet/create", snippetCreate)
-	mux.HandleFunc("POST /snippet/create", snippetCreatePost)
-
-	log.Print("starting server on http://localhost:4321")
-
-	err := http.ListenAndServe(":4321", mux)
-	log.Fatal(err)
+	w.Header().Add("Server", "Go")
+	w.WriteHeader(http.StatusCreated)
+	w.Write([]byte("Snippet created..."))
 }
